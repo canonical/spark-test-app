@@ -11,7 +11,7 @@ from tenacity import Retrying, retry_if_exception_type, stop_after_delay, wait_f
 
 APP = "spark-test-app"
 HUB = "spark-integration-hub-k8s"
-WORKLOAD_IMAGE = "ghcr.io/canonical/charmed-spark-kyuubi:4.0-22.04_stable"
+WORKLOAD_IMAGE = "ghcr.io/canonical/charmed-spark:4.0-22.04_stable"
 JOB_IMAGE = "ghcr.io/canonical/charmed-spark:4.0-22.04_stable"
 
 

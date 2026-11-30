@@ -75,7 +75,7 @@ optional = true
 [tool.poetry.group.integration.dependencies]
 pytest = ">=7.2"
 coverage = {extras = ["toml"], version = ">7.0"}
-jubilant = "^1.14.0"
+jubilant = "^1.15.0"
 tenacity = ">=7.0"
 
 [tool.ruff]

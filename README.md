@@ -14,7 +14,7 @@ In a Juju Kubernetes model, deploy the charm with both image overrides:
 
 ```bash
 juju deploy spark-test-app --channel latest/edge --base ubuntu@22.04 \
-  --resource spark-image=ghcr.io/canonical/charmed-spark-kyuubi:4.0-22.04_stable \
+  --resource spark-image=ghcr.io/canonical/charmed-spark:4.0-22.04_stable \
   --config spark-image=ghcr.io/canonical/charmed-spark:4.0-22.04_stable
 ```
 
