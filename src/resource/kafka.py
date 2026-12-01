@@ -29,6 +29,9 @@ if any(item == "" for item in [username, password, endpoints, topic_name]):
 # Output
 table_name = os.environ.get("HIVE_TABLE", "")
 
+def jaas_quote(value):
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
 lines = (
     spark.readStream.format("kafka")
     .option("kafka.bootstrap.servers", endpoints)
@@ -36,7 +39,7 @@ lines = (
     .option("kafka.security.protocol", "SASL_PLAINTEXT")
     .option(
         "kafka.sasl.jaas.config",
-        f"org.apache.kafka.common.security.scram.ScramLoginModule required username={username} password={password};",
+        f"org.apache.kafka.common.security.scram.ScramLoginModule required username={jaas_quote(username)} password={jaas_quote(password)};",
     )
     .option("subscribe", topic_name)
     .option("includeHeaders", "true")
