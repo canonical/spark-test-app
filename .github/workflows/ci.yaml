@@ -56,7 +56,14 @@ jobs:
       cache: false
 
   integration-test:
-    name: Spark 4 integration test
+    strategy:
+      fail-fast: false
+      matrix:
+        spark-version:
+          - "3.4"
+          - "3.5"
+          - "4.0"
+    name: Integration test | Spark ${{ matrix.spark-version }}
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -85,4 +92,6 @@ jobs:
         run: pipx install tox
 
       - name: Run integration test
-        run: tox run -e integration
+        run: tox run -e integration -- --spark-version "${SPARK_VERSION}"
+        env:
+          SPARK_VERSION: ${{ matrix.spark-version }}

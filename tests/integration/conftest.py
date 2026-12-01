@@ -14,6 +14,16 @@ import pytest
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption("--keep-models", action="store_true", help="Keep the temporary Juju model")
     parser.addoption("--model", help="Use an existing Juju Kubernetes model")
+    parser.addoption(
+        "--spark-version",
+        default="4.0",
+        help="Spark major.minor version of the Charmed Spark images to test",
+    )
+
+
+@pytest.fixture(scope="module")
+def spark_version(pytestconfig: pytest.Config) -> str:
+    return pytestconfig.getoption("--spark-version")
 
 
 @pytest.fixture(scope="module")
