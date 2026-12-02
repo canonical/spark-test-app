@@ -29,8 +29,11 @@ if any(item == "" for item in [username, password, endpoints, topic_name]):
 # Output
 table_name = os.environ.get("HIVE_TABLE", "")
 
+
 def jaas_quote(value):
+    """Quote and escape a value for the JAAS configuration."""
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
 
 lines = (
     spark.readStream.format("kafka")
