@@ -31,7 +31,7 @@ jobs:
 
   unit-test:
     name: Unit tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Checkout
@@ -47,8 +47,51 @@ jobs:
         path:
           - .
     name: Build charm | ${{ matrix.path }}
-    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v32.0.0
+    uses: canonical/data-platform-workflows/.github/workflows/build_charm.yaml@v56.0.0
+    permissions:
+      contents: read
+    cache-mode: none
     with:
       path-to-charm-directory: ${{ matrix.path }}
       cache: false
 
+  integration-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        spark-version:
+          - "3.4"
+          - "3.5"
+          - "4.0"
+    name: Integration test | Spark ${{ matrix.spark-version }}
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    cache-mode: none
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Download packed charm
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.artifact-prefix }}-.--platform-ubuntu@22.04-amd64
+          path: .
+
+      - name: Set up Juju on Kubernetes
+        run: |
+          sudo snap install --classic concierge
+          sudo concierge prepare -p k8s --juju-channel 3.6/stable
+          juju controllers
+
+      - name: Install tox
+        run: pipx install tox
+
+      - name: Run integration test
+        run: tox run -e integration -- --spark-version "${SPARK_VERSION}"
+        env:
+          SPARK_VERSION: ${{ matrix.spark-version }}
